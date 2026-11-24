@@ -4,7 +4,11 @@ import Photo from '../components/Photo.astro';
 import Icon from '../components/Icon.astro';
 import ClosingCta from '../components/ClosingCta.astro';
 import HeroArt from '../components/HeroArt.astro';
+import Chapter from '../components/Chapter.astro';
+import ScrollStatement from '../components/ScrollStatement.astro';
 import { documents } from '../data/documents.js';
+
+const two = (n) => String(n).padStart(2, '0');
 
 const stages = [
   {
@@ -35,26 +39,30 @@ const stages = [
   description="How ANCHATRA FARMS sources through Oddanchatram market relationships and agrees product, packaging and documents with each buyer before an order."
   image="onions-market.jpg"
 >
-  <section class="page-hero">
+  <section class="page-hero page-hero--tall">
     <HeroArt kind="sourcing" />
     <div class="container">
       <p class="eyebrow">Sourcing &amp; quality</p>
-      <h1>Agreed clearly, before anything ships.</h1>
+      <h1>Agreed clearly, <em>before anything ships.</em></h1>
       <p class="lede">
         We believe confidence comes from clarity. This page sets out how we source and the commitments we make to every
         buyer about how an enquiry will be handled.
       </p>
     </div>
+    <a class="scroll-cue" href="#ch-source">
+      <span class="scroll-cue__label">Scroll for how we work</span>
+      <span class="scroll-cue__line" aria-hidden="true"></span>
+    </a>
   </section>
 
-  <section class="section on-dark" aria-labelledby="relationships-heading">
+  <section id="ch-source" class="section on-dark" aria-labelledby="relationships-heading">
     <div class="container split split--flip">
       <div class="split__media" data-reveal="wipe" data-parallax>
         <Photo file="onions-market.jpg" alt="A basket of onions beside green beans at a vegetable market stall" ratio="5 / 4" />
       </div>
       <div class="split__body" data-reveal="left">
-        <p class="eyebrow">Local market relationships</p>
-        <h2 id="relationships-heading">Sourcing that starts with people we know.</h2>
+        <Chapter n="I" label="Where sourcing begins" light />
+        <h2 id="relationships-heading">Sourcing that starts with <em>people we know.</em></h2>
         <p class="lede" style="margin-top:1.5rem">
           ANCHATRA FARMS is a sourcing and export business. Our starting point is our founder’s personal relationships
           with shop owners in the Oddanchatram vegetable market — connections that let us ask direct questions and get
@@ -68,27 +76,41 @@ const stages = [
     </div>
   </section>
 
-  <section class="section" aria-labelledby="approach-heading">
-    <div class="container">
-      <div class="section-head" data-reveal>
-        <div>
-          <p class="eyebrow">Our approach</p>
-          <h2 id="approach-heading">Four things we settle with you before an order.</h2>
+  <!-- A working principle, lit word by word -->
+  <ScrollStatement
+    eyebrow="A working principle"
+    lines={[{ text: 'We would rather' }, { text: 'say no clearly' }, { text: 'than yes vaguely.', accent: true }]}
+  />
+
+  <!-- II. The four things we settle: the counter and line on the left follow the stage being read -->
+  <section id="ch-approach" class="section approach" data-scrub aria-labelledby="approach-heading">
+    <div class="container approach__grid">
+      <div class="approach__aside">
+        <div class="approach__sticky" data-reveal>
+          <Chapter n="II" label="Our approach" />
+          <h2 id="approach-heading">Four things we settle with you <em>before an order.</em></h2>
+          <p class="lede">
+            These are our working commitments. The specifics are discussed and confirmed for each product and enquiry.
+          </p>
+          <div class="counter" aria-hidden="true">
+            <span class="counter__window">
+              <span class="counter__reel">
+                {stages.map((_, index) => <span>{two(index + 1)}</span>)}
+              </span>
+            </span>
+            <span class="counter__total">/ {two(stages.length)}</span>
+          </div>
+          <div class="approach__progress" aria-hidden="true"><span></span></div>
         </div>
-        <p class="lede">
-          These are our working commitments. The specifics are discussed and confirmed for each product and enquiry.
-        </p>
       </div>
 
       <ol class="stages">
         {
           stages.map((stage, index) => (
-            <li class="stage" data-reveal>
-              <span class="stage__number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-              <div>
-                <h3>{stage.title}</h3>
-                <p>{stage.text}</p>
-              </div>
+            <li class="stage" data-stage={index} data-reveal>
+              <span class="stage__number" aria-hidden="true">{two(index + 1)}</span>
+              <h3>{stage.title}</h3>
+              <p>{stage.text}</p>
               <ul>
                 {stage.points.map((point) => <li>{point}</li>)}
               </ul>
@@ -99,11 +121,11 @@ const stages = [
     </div>
   </section>
 
-  <section class="section section--deep" aria-labelledby="honest-heading">
+  <section id="ch-plain" class="section section--deep" aria-labelledby="honest-heading">
     <div class="container honest">
       <div data-reveal>
-        <p class="eyebrow">Plain speaking</p>
-        <h2 id="honest-heading">What you can expect from us.</h2>
+        <Chapter n="III" label="Plain speaking" />
+        <h2 id="honest-heading">What you can expect <em>from us.</em></h2>
       </div>
       <ul class="honest__list">
         <li data-reveal>
@@ -158,41 +180,160 @@ const stages = [
   />
 </Base>
 
+<script is:inline>
+  // Keep the counter on the stage currently in the middle of the screen
+  (function () {
+    var section = document.querySelector('.approach');
+    if (!section || !('IntersectionObserver' in window)) return;
+    var stages = section.querySelectorAll('[data-stage]');
+    var observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          section.style.setProperty('--active', entry.target.getAttribute('data-stage'));
+          stages.forEach(function (s) {
+            s.classList.toggle('is-current', s === entry.target);
+          });
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    stages.forEach(function (s) {
+      observer.observe(s);
+    });
+  })();
+</script>
+
 <style>
+  /* ── II. Approach ─────────────────────────────────────────────────────── */
+  .approach {
+    --active: 0;
+  }
+  .approach__grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .approach__sticky .lede {
+    margin-top: 1.5rem;
+  }
+  .counter,
+  .approach__progress {
+    display: none;
+  }
+  @media (min-width: 60rem) {
+    .approach__grid {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 5rem;
+      align-items: start;
+    }
+    .approach__aside {
+      align-self: stretch;
+    }
+    .approach__sticky {
+      position: sticky;
+      top: 7.5rem;
+    }
+    .counter {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.75rem;
+      margin-top: 2.5rem;
+      font-family: var(--serif);
+      color: var(--green);
+    }
+    .counter__window {
+      display: block;
+      height: 1em;
+      overflow: hidden;
+      font-size: clamp(5rem, 9vw, 8rem);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+    .counter__reel {
+      display: grid;
+      transform: translateY(calc(var(--active) * -1em));
+      transition: transform 0.7s var(--ease);
+    }
+    .counter__total {
+      padding-bottom: 0.6rem;
+      font-size: 1.25rem;
+      color: var(--muted);
+    }
+    .approach__progress {
+      display: block;
+      position: relative;
+      height: 2px;
+      max-width: 22rem;
+      margin-top: 1.5rem;
+      background: var(--line);
+      overflow: hidden;
+    }
+    .approach__progress span {
+      position: absolute;
+      inset: 0;
+      background: var(--terracotta-deep);
+      transform-origin: left;
+      transform: scaleX(var(--p));
+    }
+  }
+
   .stages {
     display: grid;
     gap: 1.25rem;
   }
   .stage {
     display: grid;
-    gap: 1.25rem;
-    padding: clamp(1.5rem, 3.5vw, 2.75rem);
+    gap: 1rem;
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
     background: var(--cream);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
   }
-  .stage:hover {
-    box-shadow: var(--shadow-md);
+  @media (min-width: 60rem) {
+    .stage {
+      min-height: 46vh;
+      align-content: center;
+    }
+    :global(.js) .stage[data-reveal].is-visible {
+      transition:
+        opacity 0.5s var(--ease),
+        transform 0.8s var(--ease),
+        box-shadow 0.4s var(--ease),
+        border-color 0.4s var(--ease);
+    }
+    :global(.js) .stage[data-reveal].is-visible:not(.is-current) {
+      opacity: 0.5;
+    }
+    .stage.is-current {
+      border-color: rgba(164, 85, 58, 0.45);
+      box-shadow: var(--shadow-md);
+    }
   }
   .stage__number {
     font-family: var(--serif);
-    font-weight: 500;
-    font-size: clamp(2.25rem, 4vw, 3.25rem);
+    font-style: italic;
+    font-size: 1.5rem;
     line-height: 1;
     color: var(--terracotta-deep);
   }
   .stage h3 {
-    font-size: clamp(1.35rem, 2.1vw, 1.7rem);
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(1.8rem, 2.8vw, 2.4rem);
+    letter-spacing: -0.02em;
   }
   .stage p {
-    margin-top: 1rem;
     color: var(--muted);
     max-width: 36em;
   }
+  .stage ul {
+    margin-top: 0.5rem;
+    border-top: 1px solid var(--line);
+  }
   .stage ul li {
     position: relative;
-    padding: 0.55rem 0 0.55rem 1.5rem;
+    padding: 0.6rem 0 0.6rem 1.5rem;
     font-size: 0.97rem;
     border-bottom: 1px dashed var(--line);
   }
@@ -200,17 +341,13 @@ const stages = [
     content: '';
     position: absolute;
     left: 0;
-    top: 1.25em;
+    top: 1.3em;
     width: 0.75rem;
     height: 1px;
     background: var(--green);
   }
-  @media (min-width: 54rem) {
-    .stage {
-      grid-template-columns: 6rem 1.3fr 1fr;
-      gap: 2rem 3.5rem;
-    }
-  }
+
+  /* ── III. Plain speaking ──────────────────────────────────────────────── */
   .honest {
     display: grid;
     gap: 3rem;

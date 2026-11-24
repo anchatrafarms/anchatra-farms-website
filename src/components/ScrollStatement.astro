@@ -1,0 +1,76 @@
+---
+// A large statement that lights up word by word as it is scrolled through. It plays as the section
+// crosses the screen (see [data-scrub] in Base.astro); without JavaScript or with reduced motion it
+// shows in full.
+// lines: [{ text, accent? }] — an accent line is set in italic terracotta.
+// afterDark: round the top corners over the dark band that comes before it.
+const { lines = [], eyebrow, afterDark = false, label } = Astro.props;
+let w = 0;
+const rows = lines.map((line) => ({
+  accent: !!line.accent,
+  words: line.text.split(' ').map((word) => ({ word, i: w++ })),
+}));
+const ariaLabel = label ?? lines.map((l) => l.text).join(' ');
+---
+
+<section class:list={['statement', afterDark && 'statement--after-dark']} data-scrub aria-label={ariaLabel}>
+  <div class="statement__stage">
+    <div class="container">
+      {eyebrow && <p class="eyebrow statement__eyebrow" aria-hidden="true">{eyebrow}</p>}
+      <p class="statement__text" aria-hidden="true" style={`--count:${w}`}>
+        {
+          rows.map((row) => (
+            <span class:list={['statement__line', row.accent && 'statement__line--accent']}>
+              {row.words.map((item) => (
+                <span class="statement__word" style={`--i:${item.i}`}>
+                  {item.word}{' '}
+                </span>
+              ))}
+            </span>
+          ))
+        }
+      </p>
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .statement--after-dark {
+    background: var(--earth);
+  }
+  .statement__stage {
+    background: var(--ivory);
+    padding-block: var(--section);
+  }
+  .statement--after-dark .statement__stage {
+    border-radius: clamp(2rem, 5vw, 4.5rem) clamp(2rem, 5vw, 4.5rem) 0 0;
+  }
+  .statement__eyebrow {
+    margin-bottom: 1.75rem;
+  }
+  .statement__text {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(3rem, 8.6vw, 7.6rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: var(--green);
+  }
+  .statement__line {
+    display: block;
+  }
+  .statement__line--accent {
+    color: var(--terracotta-deep);
+    font-style: italic;
+  }
+  /* Not pinned: --p runs 0→1 as the section crosses the screen, and the words light up
+     between about 15% and 55% of that — i.e. while the line rises from the bottom to just
+     above the middle — so the whole line is lit while it is still comfortably in view. */
+  .statement__word {
+    --t: clamp(0, (var(--p) - 0.15) / 0.4 * (var(--count) + 1) - var(--i), 1);
+    opacity: calc(0.12 + var(--t) * 0.88);
+    transition: opacity 0.15s linear;
+  }
+</style>

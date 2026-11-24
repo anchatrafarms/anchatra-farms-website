@@ -1,0 +1,132 @@
+---
+// Home-page doorway to the story: the two sides of the trade, joined by an ampersand that
+// turns into place as it is scrolled past. Links through to the full Our Story page.
+import Photo from './Photo.astro';
+import Arrow from './Arrow.astro';
+---
+
+<section class="teaser" data-scrub aria-labelledby="teaser-heading">
+  <div class="container">
+    <div class="teaser__head" data-reveal>
+      <p class="eyebrow">Our story, in short</p>
+      <h2 id="teaser-heading">The most important part of our story <em>is the bit in between.</em></h2>
+    </div>
+
+    <div class="teaser__pair">
+      <figure class="teaser__side teaser__side--l">
+        <div class="teaser__media" data-reveal="wipe">
+          <Photo file="market-stall.jpg" alt="Baskets of vegetables at a market stall in Tamil Nadu" ratio="4 / 5" sizes="(min-width: 54rem) 26vw, 45vw" />
+        </div>
+        <figcaption>
+          <span class="teaser__role">The market</span>
+          <span class="teaser__word">Local trust</span>
+        </figcaption>
+      </figure>
+
+      <div class="teaser__amp" aria-hidden="true">&amp;</div>
+
+      <figure class="teaser__side teaser__side--r">
+        <div class="teaser__media" data-reveal="wipe">
+          <Photo file="product-tower.jpg" alt="Agricultural products stacked and ready for trade" ratio="4 / 5" sizes="(min-width: 54rem) 26vw, 45vw" />
+        </div>
+        <figcaption>
+          <span class="teaser__role">The buyer</span>
+          <span class="teaser__word">Global trade</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="teaser__foot" data-reveal>
+      <p class="lede">
+        On one side, a market town where traders know one another by name. On the other, buyers abroad who need clear
+        answers and follow-through. ANCHATRA FARMS exists to join the two.
+      </p>
+      <a class="btn btn--primary" href="/our-story/">Read our story <Arrow /></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .teaser {
+    padding-block: var(--section);
+    overflow: hidden;
+  }
+  .teaser__head {
+    text-align: center;
+    max-width: 46rem;
+    margin: 0 auto clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .teaser__head .eyebrow {
+    justify-content: center;
+  }
+  .teaser__head h2 em {
+    font-style: italic;
+  }
+
+  .teaser__pair {
+    /* --p runs 0→1 as the section crosses the screen; the pair closes in around the centre */
+    --t: clamp(0, (var(--p) - 0.12) / 0.38, 1);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: clamp(0.5rem, 3vw, 3rem);
+    max-width: 62rem;
+    margin-inline: auto;
+  }
+  .teaser__side {
+    margin: 0;
+  }
+  .teaser__side--l {
+    transform: translateX(calc((1 - var(--t)) * -6vw)) rotate(calc((1 - var(--t)) * -3deg));
+  }
+  .teaser__side--r {
+    transform: translateX(calc((1 - var(--t)) * 6vw)) rotate(calc((1 - var(--t)) * 3deg));
+    margin-top: clamp(2rem, 8vw, 6rem);
+  }
+  .teaser__media :global(.photo) {
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+  .teaser__side figcaption {
+    display: grid;
+    gap: 0.2rem;
+    margin-top: 1rem;
+  }
+  .teaser__side--l figcaption {
+    text-align: right;
+  }
+  .teaser__role {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--terracotta-deep);
+  }
+  .teaser__word {
+    font-family: var(--serif);
+    font-size: clamp(1.4rem, 2.8vw, 2.3rem);
+    letter-spacing: -0.015em;
+    color: var(--green);
+  }
+  .teaser__amp {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(5rem, 16vw, 13rem);
+    line-height: 0.8;
+    color: var(--terracotta);
+    transform: scale(calc(0.6 + var(--t) * 0.4)) rotate(calc((1 - var(--t)) * -20deg));
+    opacity: calc(0.2 + var(--t) * 0.8);
+  }
+
+  .teaser__foot {
+    display: grid;
+    justify-items: center;
+    gap: 1.75rem;
+    text-align: center;
+    margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .teaser__foot .lede {
+    margin-inline: auto;
+  }
+</style>

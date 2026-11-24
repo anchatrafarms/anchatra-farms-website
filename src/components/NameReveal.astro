@@ -98,15 +98,17 @@ const groups = parts.map((part) => ({
     position: relative;
     display: block;
     /* --in: this letter's arrival · --dim: the outer letters stepping back · --hit: this letter being counted */
-    --in: clamp(0, (var(--p) - 0.02 - var(--i) * 0.013) / 0.07, 1);
+    --in: clamp(0, (var(--p) - 0.01 - var(--i) * 0.01) / 0.05, 1);
+    /* The word is already there, ghosted, when the section arrives, so the screen is never empty */
+    --seen: calc(0.2 + var(--in) * 0.8);
     --dim: clamp(0, (var(--p) - 0.3) / 0.12, 1);
     --hit: clamp(0, (var(--p) - 0.34 - var(--n) * 0.03) / 0.05, 1);
-    opacity: calc(var(--in) * (1 - var(--dim) * 0.84));
+    opacity: calc(var(--seen) * (1 - var(--dim) * 0.84));
     transform: translateY(calc((1 - var(--in)) * 0.5em));
     filter: blur(calc(var(--dim) * 0.014em));
   }
   .namereveal__group--core .namereveal__letter {
-    opacity: var(--in);
+    opacity: var(--seen);
     filter: none;
     color: color-mix(in srgb, var(--sand) calc(var(--hit) * 100%), var(--ivory));
     translate: 0 calc(sin(var(--hit) * 3.1416) * -0.14em); /* a small hop as it is counted */
@@ -163,7 +165,7 @@ const groups = parts.map((part) => ({
   /* ── Pinned, scroll-driven version ────────────────────────────────────── */
   @media (prefers-reduced-motion: no-preference) {
     :global(.js) .namereveal {
-      height: 270vh;
+      height: 210vh;
     }
     :global(.js) .namereveal__stage {
       position: sticky;

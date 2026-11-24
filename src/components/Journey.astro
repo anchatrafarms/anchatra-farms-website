@@ -774,7 +774,7 @@ const waves = (y) => `M440 ${y} q20 -9 40 0 ` + Array.from({ length: 44 }, () =>
   .journey__caption h3 {
     font-family: var(--serif);
     font-weight: 500;
-    font-size: clamp(1.3rem, 1.9vw, 1.6rem);
+    font-size: clamp(1.55rem, 2.3vw, 1.95rem);
     line-height: 1.15;
   }
   .journey__caption p {
@@ -790,7 +790,7 @@ const waves = (y) => `M440 ${y} q20 -9 40 0 ` + Array.from({ length: 44 }, () =>
   /* ── Pinned, scroll-driven version ────────────────────────────────────── */
   @media (prefers-reduced-motion: no-preference) {
     :global(.js) .journey {
-      height: 520vh;
+      height: 400vh;
     }
     :global(.js) .journey__stage {
       position: sticky;

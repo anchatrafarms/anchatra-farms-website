@@ -29,7 +29,12 @@ const details = [
 ].filter((row) => row.value);
 
 const documents = (product.documents ?? []).filter((doc) => doc.file);
-const related = products.filter((other) => other.slug !== product.slug).slice(0, 2);
+// Three others to fill a row: the same category first, then the rest of the range in catalogue order
+const others = products.filter((other) => other.slug !== product.slug);
+const related = [
+  ...others.filter((other) => other.category === product.category),
+  ...others.filter((other) => other.category !== product.category),
+].slice(0, 3);
 ---
 
 <Base

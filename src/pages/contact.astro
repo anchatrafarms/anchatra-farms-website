@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import Faq from '../components/Faq.astro';
 import Arrow from '../components/Arrow.astro';
 import HeroArt from '../components/HeroArt.astro';
+import Chapter from '../components/Chapter.astro';
+import ScrollStatement from '../components/ScrollStatement.astro';
 import { site, categories, productsIn, whatsappHref, locationLine } from '../data/index.js';
 
 const { contact, form, location } = site;
@@ -18,19 +20,55 @@ const isPreview = !form.endpoint;
     <HeroArt kind="contact" />
     <div class="container">
       <p class="eyebrow">Contact · Request a quote</p>
-      <h1>Tell us what your market needs.</h1>
+      <h1>Tell us what <em>your market needs.</em></h1>
       <p class="lede">
         Share the product, quantity and destination you have in mind. We will reply to discuss specifications,
         availability and terms before sending a proposed quotation.
       </p>
+      <ul class="ways" aria-label="Ways to reach us">
+        <li>
+          <a href="#quote-form">
+            <span class="ways__n">01</span>
+            <span class="ways__label">Fill in the quotation form</span>
+            <Arrow />
+          </a>
+        </li>
+        {
+          whatsapp && (
+            <li>
+              <a href={whatsapp} target="_blank" rel="noopener">
+                <span class="ways__n">02</span>
+                <span class="ways__label">Message us on WhatsApp</span>
+                <Arrow />
+              </a>
+            </li>
+          )
+        }
+        {
+          contact.email && (
+            <li>
+              <a href={`mailto:${contact.email}`}>
+                <span class="ways__n">{whatsapp ? '03' : '02'}</span>
+                <span class="ways__label">Email {contact.email}</span>
+                <Arrow />
+              </a>
+            </li>
+          )
+        }
+      </ul>
     </div>
   </section>
 
   <section class="section--tight" style="padding-top:0">
     <div class="container contact">
       <div class="contact__form" id="quote-form" data-reveal>
+        <Chapter n="I" label="Your request" />
         <h2>Quotation request</h2>
         <p class="form-hint" id="form-hint">Fields marked <span aria-hidden="true">*</span><span class="visually-hidden">with an asterisk</span> are required.</p>
+        <div class="meter" data-meter aria-hidden="true">
+          <div class="meter__bar"><span></span></div>
+          <p class="meter__text"><span data-meter-count>0</span> of <span data-meter-total>0</span> required details added</p>
+        </div>
 
         {
           isPreview && (
@@ -52,7 +90,7 @@ const isPreview = !form.endpoint;
           <div class="form-status" id="form-status" role="alert" tabindex="-1" hidden></div>
 
           <fieldset>
-            <legend>About you</legend>
+            <legend><span class="legend__n">01</span> About you</legend>
             <div class="field-grid">
               <div class="field">
                 <label for="name">Name <span aria-hidden="true">*</span></label>
@@ -75,7 +113,7 @@ const isPreview = !form.endpoint;
           </fieldset>
 
           <fieldset>
-            <legend>Your requirement</legend>
+            <legend><span class="legend__n">02</span> Your requirement</legend>
             <div class="field-grid">
               <div class="field field--full">
                 <label for="product">Product of interest <span aria-hidden="true">*</span></label>
@@ -212,16 +250,50 @@ const isPreview = !form.endpoint;
     </div>
   </section>
 
+  <!-- A closing line, lit word by word -->
+  <ScrollStatement
+    eyebrow="Where it starts"
+    lines={[{ text: 'Every good trade' }, { text: 'starts with' }, { text: 'one clear message.', accent: true }]}
+  />
+
   <section class="section section--deep" aria-labelledby="contact-faq-heading">
     <div class="container contact-faq">
       <div data-reveal>
-        <p class="eyebrow">Before you send</p>
-        <h2 id="contact-faq-heading">Buyer questions</h2>
+        <Chapter n="II" label="Before you send" />
+        <h2 id="contact-faq-heading">Buyer <em>questions.</em></h2>
       </div>
       <Faq />
     </div>
   </section>
 </Base>
+
+<script is:inline>
+  // Progress meter: fills as the required details are completed
+  (function () {
+    var meter = document.querySelector('[data-meter]');
+    var form = document.getElementById('enquiry-form');
+    if (!meter || !form) return;
+    var fields = form.querySelectorAll('[required]');
+    meter.querySelector('[data-meter-total]').textContent = fields.length;
+    var update = function () {
+      var done = 0;
+      fields.forEach(function (f) {
+        if (f.value.trim() && f.checkValidity()) done++;
+      });
+      meter.querySelector('[data-meter-count]').textContent = done;
+      meter.style.setProperty('--fill', done / fields.length);
+      meter.classList.toggle('is-complete', done === fields.length);
+    };
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    form.addEventListener('reset', function () {
+      setTimeout(update, 0);
+    });
+    update();
+    // The form script preselects a product from ?product=… after this runs, so count again once it has
+    document.addEventListener('DOMContentLoaded', update);
+  })();
+</script>
 
 <script>
   const form = document.getElementById('enquiry-form');
@@ -422,6 +494,91 @@ const isPreview = !form.endpoint;
 </script>
 
 <style>
+  /* ── Opening: ways to reach us ────────────────────────────────────────── */
+  .ways {
+    display: grid;
+    gap: 0;
+    margin-top: 2.25rem;
+    max-width: 40rem;
+    border-top: 1px solid var(--line);
+  }
+  .ways a {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1rem 0.25rem;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    font-family: var(--serif);
+    font-size: clamp(1.3rem, 2.1vw, 1.6rem);
+    color: var(--green);
+    transition:
+      color 0.3s,
+      padding 0.4s var(--ease);
+  }
+  .ways a:hover {
+    color: var(--terracotta-deep);
+    padding-left: 0.85rem;
+  }
+  .ways__n {
+    flex: none;
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--terracotta-deep);
+  }
+  .ways__label {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* ── Form progress meter (only with JavaScript) ───────────────────────── */
+  .meter {
+    display: none;
+  }
+  :global(.js) .meter {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+  .meter__bar {
+    position: relative;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .meter__bar span {
+    position: absolute;
+    inset: 0;
+    background: var(--terracotta-deep);
+    transform-origin: left;
+    transform: scaleX(var(--fill, 0));
+    transition: transform 0.5s var(--ease);
+  }
+  .meter.is-complete .meter__bar span {
+    background: var(--green);
+  }
+  .meter__text {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .meter.is-complete .meter__text {
+    color: var(--green);
+    font-weight: 600;
+  }
+  .legend__n {
+    margin-right: 0.6rem;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.2rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
   .contact {
     display: grid;
     gap: clamp(3rem, 6vw, 5rem);
@@ -438,7 +595,7 @@ const isPreview = !form.endpoint;
   }
   .contact__form {
     padding: clamp(1.5rem, 4vw, 3rem);
-    background: #fffdf8;
+    background: var(--cream);
     border: 1px solid var(--line);
     border-radius: var(--radius);
   }
@@ -609,13 +766,14 @@ const isPreview = !form.endpoint;
     padding: 0 0 1rem 2.5rem;
   }
   .next li::before {
-    content: counter(next);
+    content: '0' counter(next);
     position: absolute;
     left: 0;
-    font-weight: 600;
-    font-size: 1.15rem;
-    top: 0.05rem;
-    color: var(--green);
+    top: 0.1rem;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.25rem;
+    color: var(--terracotta-deep);
   }
   .direct li {
     margin-bottom: 0.5rem;
@@ -629,6 +787,12 @@ const isPreview = !form.endpoint;
     .contact-faq {
       grid-template-columns: 0.8fr 1.2fr;
       gap: 5rem;
+      align-items: start;
+    }
+    /* The heading stays beside the questions as they scroll, instead of leaving an empty column */
+    .contact-faq > :first-child {
+      position: sticky;
+      top: 7.5rem;
     }
   }
 </style>

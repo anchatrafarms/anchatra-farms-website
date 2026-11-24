@@ -1,0 +1,10 @@
+---
+// Chapter marker: an italic numeral, a short rule and a label (styles in global.css).
+const { n, label, light = false } = Astro.props;
+---
+
+<div class:list={['chapter', light && 'chapter--light']}>
+  <span class="chapter__n">{n}</span>
+  <span class="chapter__rule" aria-hidden="true"></span>
+  <span class="chapter__label">{label}</span>
+</div>

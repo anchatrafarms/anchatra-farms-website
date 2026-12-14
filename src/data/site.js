@@ -12,7 +12,7 @@ export const site = {
 
   // Your live web address, e.g. 'https://www.anchatrafarms.com' (no trailing slash).
   // Used for canonical links and social sharing. Leave empty until you have a domain.
-  url: '',
+  url: 'https://anchatra-farms-website.vercel.app',
 
   // ── Wordmark ───────────────────────────────────────────────────────────────
   // To replace the text wordmark with an image logo:

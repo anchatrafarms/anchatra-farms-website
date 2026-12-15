@@ -6,6 +6,10 @@
 
 export const site = {
   name: 'ANCHATRA FARMS',
+  // How the business is named in search results and structured data (titles, Google, Bing, AI search).
+  // alternateNames: other ways people write or search for the name.
+  brandName: 'Anchatra Farms',
+  alternateNames: ['Anchatra', 'ANCHATRA FARMS'],
   tagline: 'Rooted in Oddanchatram. Growing global connections.',
   description:
     'ANCHATRA FARMS is an emerging agricultural sourcing and export business from Oddanchatram, Tamil Nadu, offering black garlic, moringa powder, green cardamom, black pepper and fresh produce to international trade buyers.',

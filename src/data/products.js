@@ -9,7 +9,7 @@
 // hidden on the website and replaced by a "contact us to discuss" sentence.
 // Only enter information you can stand behind with a buyer.
 //
-//   seoTitle        the search-result title (keep under ~45 characters; " | ANCHATRA FARMS" is added)
+//   seoTitle        the search-result title (keep under ~45 characters; " | Anchatra Farms" is added)
 //   seoDescription  the search-result summary (keep under ~155 characters)
 //   featured        true = shown in the large "featured" section on the homepage
 //   featuredOrder   lower numbers appear first
@@ -72,9 +72,9 @@ export const products = [
   },
   {
     slug: 'moringa-powder',
-    seoTitle: 'Moringa Leaf Powder Supplier, Tamil Nadu',
+    seoTitle: 'Moringa Powder Exporter & Supplier, Tamil Nadu',
     seoDescription:
-      'Moringa leaf powder for blends, beverages and food products. Share your specification and pack size with ANCHATRA FARMS for a quotation.',
+      'Moringa leaf powder from Tamil Nadu, India, for blends, beverages and food products. Share your specification and pack size with Anchatra Farms for a quotation.',
     name: 'Moringa Powder',
     category: 'processed',
     featured: true,

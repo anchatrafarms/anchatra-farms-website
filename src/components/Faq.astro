@@ -1,6 +1,19 @@
 ---
 import { faqs } from '../data/faqs.js';
+
+// The same questions as structured data, so search engines and AI assistants can quote the answers.
+const faqData = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
 ---
+
+<script type="application/ld+json" set:html={JSON.stringify(faqData)} />
 
 <div class="faq">
   {

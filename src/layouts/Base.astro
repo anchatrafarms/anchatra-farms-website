@@ -9,10 +9,12 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Arrow from '../components/Arrow.astro';
 import { getImage as optimiseImage } from 'astro:assets';
-import { site, getImage, whatsappHref } from '../data/index.js';
+import { site, products, getImage, whatsappHref } from '../data/index.js';
 
 const {
   title,
+  // fullTitle: the whole <title>, without " | Anchatra Farms" added (used by the homepage)
+  fullTitle: titleOverride,
   description = site.description,
   image = 'black-garlic-bulbs.jpg',
   noindex = false,
@@ -20,7 +22,7 @@ const {
   breadcrumbs = [],
 } = Astro.props;
 
-const fullTitle = title ? `${title} | ${site.name}` : `${site.name} — ${site.tagline}`;
+const fullTitle = titleOverride || (title ? `${title} | ${site.brandName}` : `${site.brandName} — ${site.tagline}`);
 const whatsapp = whatsappHref();
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const showFab = !Astro.url.pathname.slice(base.length).startsWith('/contact');
@@ -29,13 +31,22 @@ const canonical = site.url ? new URL(Astro.url.pathname, site.url).href : undefi
 const shareImage = await optimiseImage({ src: getImage(image), width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 78 });
 const socialImage = site.url ? new URL(shareImage.src, site.url).href : undefined;
 
-// Structured data uses confirmed information only.
+// Structured data uses confirmed information only: no invented address, ratings or certificates.
+// A logo is only published once a real logo file is set in site.js (logo.image), and
+// sameAs only lists the social profiles entered in site.js (contact.social).
+const home = site.url ? new URL('/', site.url).href : undefined;
+const logoUrl = site.url && site.logo.image ? new URL(site.logo.image, site.url).href : undefined;
+const sameAs = site.contact.social.map((profile) => profile.url).filter(Boolean);
 const organisation = {
-  '@context': 'https://schema.org',
   '@type': 'Organization',
-  name: site.name,
+  ...(home && { '@id': `${home}#organization` }),
+  name: site.brandName,
+  alternateName: site.alternateNames,
   description: site.description,
-  ...(site.url && { url: site.url }),
+  ...(home && { url: home }),
+  ...(logoUrl && { logo: logoUrl }),
+  ...(sameAs.length > 0 && { sameAs }),
+  knowsAbout: products.map((product) => product.name),
   address: {
     '@type': 'PostalAddress',
     ...(site.location.streetAddress && { streetAddress: site.location.streetAddress }),
@@ -54,6 +65,16 @@ const organisation = {
     },
   }),
 };
+const website = home && {
+  '@type': 'WebSite',
+  '@id': `${home}#website`,
+  name: site.brandName,
+  alternateName: site.alternateNames,
+  url: home,
+  inLanguage: 'en',
+  publisher: { '@id': `${home}#organization` },
+};
+const structuredData = { '@context': 'https://schema.org', '@graph': [organisation, website].filter(Boolean) };
 
 // Breadcrumbs need absolute addresses, so they are only published once site.url is set.
 const breadcrumbList =
@@ -86,7 +107,8 @@ const breadcrumbList =
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={site.name} />
+    <meta property="og:site_name" content={site.brandName} />
+    <meta property="og:locale" content="en_IN" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
@@ -99,7 +121,7 @@ const breadcrumbList =
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
-    <script type="application/ld+json" set:html={JSON.stringify(organisation)} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     {breadcrumbList && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbList)} />}
   </head>
   <body>

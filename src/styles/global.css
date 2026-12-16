@@ -49,6 +49,10 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 7rem;
 }
+/* Smooth scrolling (src/scripts/smooth-scroll.js) does the easing itself */
+html.lenis {
+  scroll-behavior: auto;
+}
 
 body {
   margin: 0;

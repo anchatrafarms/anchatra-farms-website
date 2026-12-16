@@ -358,7 +358,9 @@ const two = (n) => String(n).padStart(2, '0');
       tab.addEventListener('click', () => {
         const top = section.getBoundingClientRect().top + window.scrollY;
         const middle = (stops[i] + stops[i + 1]) / 2;
-        window.scrollTo({ top: top + middle * travel(), behavior: 'smooth' });
+        const target = top + middle * travel();
+        const glide = (window as any).smoothScrollTo;
+        glide ? glide(target) : window.scrollTo({ top: target, behavior: 'smooth' });
       }),
     );
 

@@ -476,7 +476,9 @@ const waves = (y) => `M440 ${y} q20 -9 40 0 ` + Array.from({ length: 44 }, () =>
     tabs.forEach((tab, i) =>
       tab.addEventListener('click', () => {
         const top = section.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo({ top: top + stops[i] * travel() - lead() + 2, behavior: 'smooth' });
+        const target = top + stops[i] * travel() - lead() + 2;
+        const glide = (window as any).smoothScrollTo;
+        glide ? glide(target) : window.scrollTo({ top: target, behavior: 'smooth' });
       }),
     );
 
